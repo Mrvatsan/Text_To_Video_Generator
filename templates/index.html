@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Text-to-Video Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 AI Text-to-Video Generator</h1>
+            <p class="subtitle">Transform your ideas into cinematic videos</p>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <textarea 
+                    id="userInput" 
+                    placeholder="Describe your video idea... (e.g., 'a sunset over ocean waves', 'a cat playing piano')"
+                    rows="4"
+                ></textarea>
+                <button id="generateBtn" onclick="generateVideo()">
+                    <span id="btnText">Generate Video</span>
+                    <span id="btnLoader" class="loader" style="display: none;"></span>
+                </button>
+            </div>
+
+            <div id="statusSection" class="status-section" style="display: none;">
+                <div class="status-card">
+                    <h3>Status: <span id="statusText">Processing...</span></h3>
+                    <div id="promptSection" style="display: none;">
+                        <h4>Cinematic Prompt:</h4>
+                        <p id="cinematicPrompt" class="prompt-text"></p>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultSection" class="result-section" style="display: none;">
+                <div class="video-card">
+                    <h3>✨ Your Video is Ready!</h3>
+                    <video id="videoPlayer" controls></video>
+                    <button onclick="downloadVideo()" class="download-btn">Download Video</button>
+                </div>
+            </div>
+
+            <div id="errorSection" class="error-section" style="display: none;">
+                <div class="error-card">
+                    <h3>❌ Error</h3>
+                    <p id="errorText"></p>
+                    <button onclick="resetForm()">Try Again</button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Groq AI + Runway ML</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentGenerationId = null;
+        let pollInterval = null;
+
+        function generateVideo() {
+            const userInput = document.getElementById('userInput').value.trim();
+            
+            if (!userInput) {
+                alert('Please enter your video idea');
+                return;
+            }
+
+            // Reset UI
+            document.getElementById('statusSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('promptSection').style.display = 'none';
+            
+            // Update button
+            document.getElementById('btnText').textContent = 'Generating...';
+            document.getElementById('btnLoader').style.display = 'inline-block';
+            document.getElementById('generateBtn').disabled = true;
+            
+            // Update status
+            document.getElementById('statusText').textContent = 'Engineering cinematic prompt...';
+            updateProgress(20);
+
+            // Send request
+            fetch('/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ text: userInput })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                currentGenerationId = data.generation_id;
+                
+                // Show cinematic prompt
+                document.getElementById('promptSection').style.display = 'block';
+                document.getElementById('cinematicPrompt').textContent = data.cinematic_prompt;
+                document.getElementById('statusText').textContent = 'Generating video...';
+                updateProgress(40);
+
+                // Start polling for status
+                pollStatus();
+            })
+            .catch(error => {
+                showError('Failed to start generation: ' + error);
+            });
+        }
+
+        function pollStatus() {
+            pollInterval = setInterval(() => {
+                fetch(`/status/${currentGenerationId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'generating') {
+                            updateProgress(60);
+                        } else if (data.status === 'completed') {
+                            clearInterval(pollInterval);
+                            updateProgress(100);
+                            showVideo(data.video_url);
+                        } else if (data.status === 'failed') {
+                            clearInterval(pollInterval);
+                            showError(data.error || 'Generation failed');
+                        }
+                    })
+                    .catch(error => {
+                        clearInterval(pollInterval);
+                        showError('Failed to check status: ' + error);
+                    });
+            }, 5000); // Poll every 5 seconds
+        }
+
+        function updateProgress(percent) {
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function showVideo(videoUrl) {
+            document.getElementById('statusSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+            
+            const videoPlayer = document.getElementById('videoPlayer');
+            videoPlayer.src = `/download/${currentGenerationId}`;
+            
+            // Reset button
+            document.getElementById('btnText').textContent = 'Generate Video';
+            document.getElementById('btnLoader').style.display = 'none';
+            document.getElementById('generateBtn').disabled = false;
+        }
+
+        function showError(message) {
+            document.getElementById('statusSection').style.display = 'none';
+            document.getElementById('errorSection').style.display = 'block';
+            document.getElementById('errorText').textContent = message;
+            
+            // Reset button
+            document.getElementById('btnText').textContent = 'Generate Video';
+            document.getElementById('btnLoader').style.display = 'none';
+            document.getElementById('generateBtn').disabled = false;
+            
+            if (pollInterval) {
+                clearInterval(pollInterval);
+            }
+        }
+
+        function downloadVideo() {
+            window.location.href = `/download/${currentGenerationId}`;
+        }
+
+        function resetForm() {
+            document.getElementById('errorSection').style.display = 'none';
+            document.getElementById('userInput').value = '';
+            updateProgress(0);
+        }
+    </script>
+</body>
+</html>
