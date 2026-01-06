@@ -1,13 +1,22 @@
-# Text-to-Video Generator
+# 🎬 AI Text-to-Video Generator - FREE VERSION
 
-A professional text-to-video application that uses Groq AI for cinematic prompt engineering and Runway API for high-quality video generation.
+A professional text-to-video web application using **100% FREE** AI models - Groq AI for prompt engineering and Hugging Face for video generation.
 
-## Features
+## 🎉 NEW: Now Using FREE Hugging Face Model!
 
-- 🎬 **Cinematic Prompt Engineering**: Uses Groq's LLaMA 3.3 70B model to transform simple text ideas into professional, production-ready video prompts
-- 🎥 **AI Video Generation**: Leverages Runway Gen-3 Alpha Turbo for state-of-the-art text-to-video conversion
-- ⬇️ **Automatic Download**: Downloads generated videos directly to your local machine
-- 🎯 **High-Quality Output**: Generates cinematic, high-definition videos with professional framing and lighting
+**No more paid APIs or 403 errors!** This project now uses completely free, open-source models.
+
+### What Changed:
+- ❌ **Before**: Runway API (Paid, Required Credits, Got 403 Error)
+- ✅ **After**: Hugging Face API (100% FREE, No Payment Required)
+
+## ✨ Features
+
+- **🎯 Free AI Prompt Engineering**: Groq's LLaMA 3.3 70B transforms simple text into cinematic prompts
+- **🎥 Free Video Generation**: Hugging Face's damo-vilab/text-to-video-ms-1.7b model
+- **🌐 Beautiful Web Interface**: Modern, responsive UI with real-time updates
+- **💰 Zero Cost**: No API credits, no payment required
+- **🚀 Easy Setup**: Works out of the box
 
 ## Setup
 

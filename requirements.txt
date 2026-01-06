@@ -2,3 +2,6 @@ groq
 requests
 python-dotenv
 flask
+huggingface_hub
+Pillow
+gradio_client
